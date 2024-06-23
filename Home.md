@@ -1,3 +1,9 @@
+I did not write this wiki, I've simply copied it so I can ensure it doesn't change or go away since my fork has diverged from the original. I may modify it accordingly with the changes I make for [Legends of Astravia](https://www.studioalemni.com). -Jaiden
+
+
+***
+
+
 # What dis?
 
 RPG Maker XP was released in 2003 -- almost 20 years ago (or later than that, depending on when you're reading this). It's old. It's slow. It's kinda sucky. _Very_ sucky. In spite of all of this, people continue to use it to this day, and it's not impossible to understand why; RGSS is a pretty simple and accessible system for making 2D games. As time passes, the limitations imposed by RMXP's age grow in number. It performs poorly, it's not easily extensible due to being closed source, and 32-bit programs are becoming ancient history. Thankfully, [Ancurio](https://github.com/Ancurio) came along and introduced [MKXP](https://github.com/Ancurio/mkxp), which reimplements nearly all of RPG Maker in its XP, VX, and VX Ace forms.
