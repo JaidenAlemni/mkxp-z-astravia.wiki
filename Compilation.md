@@ -175,7 +175,7 @@ This will install the tools necessary to build the rest of mkxp-z's dependencies
 Next, you should only need to run the setup script:
 
 ```bash
-./setup
+./setup.sh
 ```
 
 > *There is also a script named `setup.command` in the parent directory. Running that or opening it through the Finder achieves the same effect.*
