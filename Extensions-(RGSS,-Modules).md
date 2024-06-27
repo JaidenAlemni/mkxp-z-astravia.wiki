@@ -32,6 +32,34 @@ If a track is provided, then these functions use values specific to the given ch
 
 # Input
 
+## Key remapping
+
+Thanks to [Eblo](https://github.com/Eblo), input bindings have been exposed Ruby side. Below are the new functions and what they do.
+
+Use `.last` to get the last input as a string. For keyboard inputs, this is the SDL scancode, i.e. `"A"`, `"B"`, `"Escape"`, `"1"`, etc. For gamepad inputs, it's one of these:
+```rb
+"pad_dp[[DIRECTION]]" # i.e. "pad_dpup" 
+"pad_[[BUTTON]]" # i.e. "pad_a"
+"pad_[[DIRECTION]]shoulder" # i.e. "pad_leftshoulder"
+"axis_[[DIRECTION]]trigger[[+/-]]" # i.e. "axis_righttrigger+"
+"axis_[[DIRECTION]][[AXIS]][[+/-]]" # i.e. "axis_lefty-"
+```
+
+`.bindings(input_const)` returns all of the bindings, Keyboard and Gamepad, as an Array. 
+
+```rb
+Input.bindings(:C) #=> ["A", "X", "pad_a"]
+```
+
+`.key_mapping(input_const)` returns all of the bindings in an Hash separated by Keyboard and Gamepad:
+
+```rb
+Input.key_mapping(:C) #=> {:KBM=>["A","X"] :GAMEPAD=>["Pad A"]}
+```
+Note that the gamepad format is different here.
+
+(More to add...)
+
 ## Detecting Key States
 
 mkxp-z has four new functions that mirror the normal input functions: `.pressex?`, `.triggerex?`, `.repeatex?`, and `.releaseex?`. These can be used in two ways:
