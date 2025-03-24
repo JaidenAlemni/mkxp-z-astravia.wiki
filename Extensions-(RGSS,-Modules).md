@@ -1,6 +1,6 @@
 # Kernel
 
-`.load_data(path: String[, restore: Boolean = true])`: Now possesses a second optional Boolean argument. If `restore` is false, `load_data` will not try to load the file data with Marshal first. 
+`.load_data(path: String[, restore: Boolean = true])`: Now possesses a second optional Boolean argument. If `restore` is false, `load_data` will not try to load the file data with Marshal first.
 
 ```rb
 # This will not work, since load_data originally only
@@ -36,16 +36,25 @@ If a track is provided, then these functions use values specific to the given ch
 
 Thanks to [Eblo](https://github.com/Eblo), input bindings have been exposed Ruby side. Below are the new functions and what they do.
 
-Use `.last` to get the last input as a string. For keyboard inputs, this is the SDL scancode, i.e. `"A"`, `"B"`, `"Escape"`, `"1"`, etc. For gamepad inputs, it's one of these:
+`.last` Gets the last input as a string, or nil if there is none. `.clear_last` clears it.
+
 ```rb
-"pad_dp[[DIRECTION]]" # i.e. "pad_dpup" 
+# Player presses a key / button...
+Input.last # => "Keypad 0"
+Input.clear_last
+Input.last # => nil
+```
+
+For keyboard inputs, this is the SDL scancode, i.e. `"A"`, `"B"`, `"Escape"`, `"1"`, etc. For gamepad inputs, it's one of these:
+```rb
+"pad_dp[[DIRECTION]]" # i.e. "pad_dpup"
 "pad_[[BUTTON]]" # i.e. "pad_a"
 "pad_[[DIRECTION]]shoulder" # i.e. "pad_leftshoulder"
 "axis_[[DIRECTION]]trigger[[+/-]]" # i.e. "axis_righttrigger+"
 "axis_[[DIRECTION]][[AXIS]][[+/-]]" # i.e. "axis_lefty-"
 ```
 
-`.bindings(input_const)` returns all of the bindings, Keyboard and Gamepad, as an Array. 
+`.bindings(input_const)` returns all of the bindings, Keyboard and Gamepad, as an Array.
 
 ```rb
 Input.bindings(:C) #=> ["A", "X", "pad_a"]
@@ -58,14 +67,36 @@ Input.key_mapping(:C) #=> {:KBM=>["A","X"] :GAMEPAD=>["Pad A"]}
 ```
 Note that the gamepad format is different here.
 
-(More to add...)
+`.apply_bindings(input_const, bindings)` Edits bindings for a given input.
+```rb
+Input.apply_bindings(:C, ['pad_a', "S", "X"])
+```
+
+`.reset_bindings` Resets keybindings to the ones present in the binary mkxp file.
+
+`.save_bindings` Saves keybindings to the binary mkxp file.
+
+### Custom Astravia script-side flavoring
+
+In LoA's game scripts are a few additional functions / modules under `Input` to help with managing this. These could, realistically, be turned into mkxp-z-side functions if one's heart desires.
+
+- `Input::Config.save` saves keybindings to the mkxp.json file
+- `Input::Config.load` loads keybindings from the mkxp.json file
+- `Input::Config.load_default` Loads the default keybindings defined in the game scripts.
+- `Input::Config.change_binding(input_const, index)` Performs keybinding capture for the given constant. Index is the index of the binding array to save it to, since LoA uses them in a particular order.
+- `Input.last_device` returns `:KBM` or `:GAMEPAD` depending on what the last input recorded was.
+- `Input.name(const, type = nil)` Gets the name of the first keybinding of the given input. If no type (`:GAMEPAD` / `:KBM`) is supplied, `.last_device` is used.
+- `Input.icon(const, type)` Returns an icon bitmap for the given constant and type (`:KBM` or `:GAMEPAD`).
+- `Input::Controller.xbox?` `.sony?` `.nintendo?` `.generic?` determines controller types (helpful when selecting icon graphics and brand-specific names like Sony's Square / Circle).
+
+And alongside a menu with the UI for changing keybindings, if the player holds a configured button / key when starting up (currently `F1` or `Controller::Back`), a default set of keybindings are loaded to help prevent accidental "nuking" of controls. This offers a way to clear out invalid config files without requiring the player navigate to the config folder.
 
 ## Detecting Key States
 
 mkxp-z has four new functions that mirror the normal input functions: `.pressex?`, `.triggerex?`, `.repeatex?`, and `.releaseex?`. These can be used in two ways:
 1. By using [Windows Virtual-Key codes](https://docs.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes), or
 2. the names of [SDL scancodes](https://wiki.libsdl.org/SDL_Scancode?highlight=%28%5CbCategoryEnum%5Cb%29%7C%28CategoryKeyboard%29), as symbols (minus the `SDL_SCANCODE_` prefix).
-   
+
 ```rb
 # Microsoft VKey-codes
 Input.pressex? 0x01 # Left mouse button
@@ -107,7 +138,7 @@ until Input.pressex?(:RETURN)
     else
         text << Input.gets
     end
-    
+
     # Next frame
     Input.update
     Graphics.update
@@ -146,7 +177,7 @@ Within the context of this module:
 + `.connected?` returns whether or not there is a controller connected in the first place.
 + `name` returns the connected controller's name.
 + `.pressex?`, `.triggerex?`, `.repeatex?` and `.releaseex?` are just like the parent module's functions of the same name. Here though, they take the names of [SDL_GameControllerButton](https://wiki.libsdl.org/SDL_GameControllerButton)s, without the `SDL_CONTROLLER_BUTTON_` prefix. The integer values also work.
-+ `.power_level`, returns the controller's power level as a symbol. It can be anything from `:MAX`, `:WIRED`, `:HIGH`, `:MEDIUM`, `:LOW`, or `:EMPTY`. It might also just not work, in which case you'll get `:UNKNOWN`. 
++ `.power_level`, returns the controller's power level as a symbol. It can be anything from `:MAX`, `:WIRED`, `:HIGH`, `:MEDIUM`, `:LOW`, or `:EMPTY`. It might also just not work, in which case you'll get `:UNKNOWN`.
 + `.axes_left` returns an array containing the X and Y values of the left stick. `.axes_right` does the same for the right stick. The values are floats that can range from -1 to 1. (-1 is farthest to the left/top)
 + `.axes_trigger` returns an array containing the values of the left and right trigger. The values are floats that can range from 0 to 1. (0 is not pressed at all)
 + `.raw_button_states`, like `Input.raw_key_states`, returns an array of booleans, one for each button in the same order listed by SDL.
@@ -171,7 +202,7 @@ ls_x, ls_y = Input::Controller.axes_left # What is the position of the left stic
   + `.smooth_scaling/.smooth_scaling=`
   + `.integer_scaling/.integer_scaling=`
   + `.last_mile_scaling/.last_mile_scaling=`
-  
+
 ## `Graphics.play_movie`
 
 mkxp-z had support for video playback contributed a while back. The function is back, and available on all RGSS versions as with most of the other version-exclusive APIs.
